@@ -1,0 +1,60 @@
+{
+    "TapeLTOVersion":6,
+    "TapeCapacityGB":2500,
+    "TapeNumber":0,
+    "TapeName":"",
+    "Body":[
+        {
+            "SizeInGB":24,
+            "Content":["HOW_TO_TRAIN_YOUR_DRAGON.iso", "HOW_TO_TRAIN_YOUR_DRAGON_2.iso", "HOW_TO_TRAIN_YOUR_DRAGON3.iso"]
+        },
+        {
+            "SizeInGB":50,
+            "Content":["ALIEN.iso", "ALIEN2.iso", "ALIEN3.iso", "ALIEN4.iso", "ALIEN_COVENENT.iso", "ALIEN_VS_PREDATOR.iso"]
+        },
+        {
+            "SizeInGB":39,
+            "Content":["GODZILLA.iso", "GODZILLA_SERIES_DISC_1.iso", "GODZILLA_SERIES_DISC_2.iso", "GODZILLA_SERIES_DISC_3.iso", "GODZILLA_SERIES_DISC_4.iso"]
+        },
+        {
+            "SizeInGB":108,
+            "Content":["AVATAR_AIRBENDER_BK1_VOL1.iso", "AVATAR_AIRBENDER_BK1_VOL2.iso", "AVATAR_AIRBENDER_BK1_VOL3.iso", "AVATAR_AIRBENDER_BK1_VOL4.iso", "AVATAR_AIRBENDER_BK1_VOL5.iso", "AVATAR_AIRBENDER_BK2_VOL1.iso", "AVATAR_AIRBENDER_BK2_VOL2.iso", "AVATAR_AIRBENDER_BK2_VOL3.iso", "AVATAR_AIRBENDER_BK2_VOL4.iso", "AVATAR_AIRBENDER_BK2_BONUS.iso", "AVATAR_AIRBENDER_BK3_VOL1.iso", "AVATAR_AIRBENDER_BK3_VOL2.iso", "AVATAR_AIRBENDER_BK3_VOL3.iso", "AVATAR_AIRBENDER_BK3_VOL4.iso", "AVATAR_AIRBENDER_BK3_BONUS.iso"]
+        },
+        {
+            "SizeInGB":63,
+            "Content":["BATTLESTAR_GALACTICA_VOL1_DISC1.iso", "BATTLESTAR_GALACTICA_VOL1_DISC2.iso", "BATTLESTAR_GALACTICA_VOL1_DISC3.iso", "BATTLESTAR_GALACTICA_VOL1_DISC4.iso", "BATTLESTAR_GALACTICA_VOL1_DISC5.iso", "BATTLESTAR_GALACTICA_VOL2_DISC6.iso", "BATTLESTAR_GALACTICA_VOL2_DISC7.iso", "BATTLESTAR_GALACTICA_VOL2_DISC8.iso", "BATTLESTAR_GALACTICA_VOL2_DISC9.iso", "BATTLESTAR_GALACTICA_VOL2_DISC10.iso"]
+        },
+        {
+            "SizeInGB":45,
+            "Content":["ICE_AGE_DISC1.iso", "ICE_AGE.iso", "ICE_AGE_2.iso", "ICE_AGE_3.iso", "ICE_AGE_4.iso", "ICE_AGE_COLLISION_COURSE.iso"]
+        },
+        {
+            "SizeInGB":95,
+            "Content":["FELLOWSHIIP_EXT_D1.iso", "FELLOWSHIIP_EXT_D2.iso", "FELLOWSHIIP_EXT_D3.iso", "FELLOWSHIIP_EXT_D4.iso", "TWO_TOWERS_EXT_D1.iso", "TWO_TOWERS_EXT_D2.iso", "TWO_TOWERS_EXT_D3.iso", "TWO_TOWERS_EXT_D4.iso", "RETURN_KING_EXT_D1.iso", "RETURN_KING_EXT_D2.iso", "RETURN_KING_EXT_D3.iso", "RETURN_KING_EXT_D4.iso"]
+        },
+        {
+            "SizeInGB":20,
+            "Content":["John_Wick.iso", "JOHN_WICK_CHATER_2.iso", "JOHN_WICK_CHATER_3.iso", "JOHN_WICK_CHATER_4.iso"]
+        },
+        {
+            "SizeInGB":42,
+            "Content":["TEENAGE_ROBOT_S1_D1.iso", "TEENAGE_ROBOT_S1_D2.iso", "TEENAGE_ROBOT_S1_D3.iso", "TEENAGE_ROBOT_S2_D1.iso", "TEENAGE_ROBOT_S2_D2.iso", "TEENAGE_ROBOT_S2_D3.iso", "TEENAGE_ROBOT_S3_D1.iso", "TEENAGE_ROBOT_S3_D2.iso", "TEENAGE_ROBOT_S3_D3.iso"]
+        },
+        {
+            "SizeInGB":66,
+            "Content":["THE_LEGEND_OF_KORRA_BOOK1_D1.iso", "THE_LEGEND_OF_KORRA_BOOK1_D2.iso", "THE_LEGEND_OF_KORRA_BOOK2_D1.iso", "THE_LEGEND_OF_KORRA_BOOK2_D2.iso", "THE_LEGEND_OF_KORRA_BOOK3_D1.iso", "THE_LEGEND_OF_KORRA_BOOK3_D2.iso", "THE_LEGEND_OF_KORRA_BOOK4_D1.iso", "THE_LEGEND_OF_KORRA_BOOK4_D2.iso"]
+        },
+        {
+            "SizeInGB":36,
+            "Content":["PE_DiscA_Pole2PoleMountainsDeepOcean.iso", "PE_DiscB_DesertIceShallows.iso", "PE_DiscC_PlainsJungleFreshWater.iso", "PE_DiscD_ForestCaves.iso", "PE_DiscE_TheFuture.iso"]
+        },
+        {
+            "SizeInGB":51,
+            "Content":["JURASSIC_PARK.iso", "JURASSIC_PARK_2.iso", "JURASSIC_PARK_3.iso", "JURASSIC_WORLD.iso", "JURASSIC_WORLD_FALLEN_KINGDOM.iso", "JURASSIC_WORLD_DOMINION.iso"]
+        },
+        {
+            "SizeInGB":24,
+            "Content":["AVATAR_D1.iso", "AVATAR_D2.iso", "AVATAR_D3.iso"]
+        }
+    ]
+}

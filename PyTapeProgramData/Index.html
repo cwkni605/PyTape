@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERRA</title>
+    <style>
+      * {
+        margin: 0px;
+      }
+      #ROOT_DISPLAY {
+        display: grid;
+        grid-template-columns: auto auto;
+        padding: 10px;
+        margin-top: 50px;
+        margin-left: 20px;
+      }
+      main {
+        margin-top: 50px;
+      }
+      #WindowedDisplay {
+        border-width: 4px;
+        border-color: lightgray;
+        border-bottom-color: black;
+        border-top-right-radius: 2px;
+        border-top-left-radius: 4px;
+        border-style: groove;
+        position:absolute;
+        top: 40px;
+        right: 10%;
+        z-index: 10000;
+      }
+      .ControlBanner {
+        padding-left: 5px;
+        display: grid;
+        grid-template-columns: min-content auto;
+        grid-template-rows: auto;
+        border-bottom-color: black;
+        border-bottom-width: 4px;
+        border-bottom-style: groove;
+      }
+      #MinimizeWindowedDisplay {
+        padding-right: 5px;
+        padding-bottom: 2px;
+        padding-top: 2px;
+        border-right-color: black;
+        border-right-width: 4px;
+        border-right-style: groove;
+      }
+      #ConnectionAuthentication {
+        padding-left: 5px;
+        padding-right: 5px;
+        width: 93%;
+        text-align: center;
+      }
+      #DriveCommands {
+        display: grid;
+        grid-template-columns: auto;
+        grid-template-rows: auto auto auto;
+      }
+      #DriveCommandsRowOne {
+        display: grid;
+        grid-template-columns: auto auto auto;
+        grid-template-rows: max-content;
+      }
+      #DriveCommandsRowTwo {
+        display: grid;
+        grid-template-columns: auto auto;
+        grid-template-rows: max-content;
+      }
+      #DriveCommandsRowThree {
+        display: grid;
+        grid-template-columns: auto auto;
+        grid-template-rows: max-content;
+      }
+    </style>
+  </head>
+  <body onload="setUpControlWindow()">
+    <main>
+      <center>
+        <h1>Welcome to the PyTape Entry Manifest WebUI</h1>
+      </center>
+    </main>
+    <div id="ROOT_DISPLAY">
+      <div id="TapeEntryDisplay">
+        <H1 id="TapeName"></H1>
+        <H2 id="TotalSize"></H2>
+        <ul id="ROOT_LIST"></ul>
+      </div>
+      <div id="FileBrowser"></div>
+    </div>
+    <div id="WindowedDisplay">
+      <div id="AuthenticationBanner" class="ControlBanner">
+        <p id="MinimizeWindowedDisplay">\V/</p>
+        <p id="ConnectionAuthentication" onclick="IDauthentication()">ClickForAuth</p>
+      </div>
+      <div id="DriveCommands">
+        <div id="DriveCommandsRowOne">
+          <button id="LoadTapeEntryButton" onclick="loadTapeManifest()">Load</button>
+          <button id="NewTapeEntryButton" onclick="createTapeEntry()">New</button>
+          <button id="ScanTapeEntryButton">Init</button>
+        </div>
+        <div id="DriveCommandsRowTwo">
+          <button id="WipeTapeEntryButton">Wipe Tape</button>
+          <button id="DeleteEntryButton" onclick="deleteTapeEntry()">Delete Entry</button>
+        </div>
+        <div id="DriveCommandsRowThree">
+          <button id="WipeTapeEntryButton">Restore Files Mode</button>
+          <p>OFF</p>
+        </div>
+      </div>
+      <div id="WorkingBanner" class="ControlBanner">
+        <p id="MinimizeWorkingArea">\V/</p>
+        <p id="WorkingBannerText">Tape Records</p>
+      </div>
+      <div id="WorkingArea">
+
+      </div>
+    </div>
+
+  </body>
+  <script>
+    const InitalDisplayedPageData = {
+      "TapeLTOVersion":0,
+      "TapeCapacityGB":0,
+      "TapeNumber":0,
+      "TapeName":"No Tape Manifest Loaded",
+      "Body":[]
+    }
+  </script>
+    <script>
+
+      var GlobalUserName = null;
+      var GlobalTapeManifest = null;
+      var DisplayedTapeEntryManifestFileName = null;
+      var DisplayedPageData = InitalDisplayedPageData;
+
+      function setUpControlWindow() {
+        UpdateTapeDataDisplay();
+        IDauthentication();
+        setTimeout( ()=>{
+          loadTapeManifest();
+        }, 1000);
+      }
+
+      function setIDCookie(UserName,UserPassword,ExtraDays) {
+        const d = new Date();
+        d.setTime(d.getTime() + (ExtraDays*24*60*60*1000));
+        let expires = "expires=" + d.toUTCString();
+        document.cookie = UserName + "=" + UserPassword + ";" + expires + ";path=/";
+      }
+
+      function getIDCookie(UserName) {
+        let name = UserName + "=";
+        let decodedCookie = decodeURIComponent(document.cookie);
+        let ca = decodedCookie.split(';');
+        for(let i = 0; i < ca.length; i++) {
+          let c = ca[i];
+          while (c.charAt(0) == ' ') {
+            c = c.substring(1);
+          }
+          if (c.indexOf(name) == 0) {
+            return c.substring(name.length, c.length);
+          }
+        }
+        return "";
+      }
+
+      function checkIDCookie(UserName) {
+        let Password = getIDCookie(UserName);
+        if (Password != "") {
+          return Password
+        } else {
+          Password = prompt("Please enter your password for " + UserName + ":","");
+          if (Password != "" && Password != null) {
+            setIDCookie(UserName, Password, 1);
+            return Password
+          }
+        }
+      }
+
+      function IDauthentication() {
+        let Username = prompt("Please enter your Username:","");// get username
+        if (Username == null) {return}
+        let Password = checkIDCookie(Username); // get password and check local username
+        postData("/auth", {UN: Username, PW: Password}) // authenticate with server using username and password
+        .then((data) => {
+          if (data.status == "Failed") {
+            alert("Login Failed\nClearing local password cache...");
+            setIDCookie(Username, Password, 0);
+            document.getElementById("ConnectionAuthentication").textContent = "Auth Failed";
+            document.getElementById("ConnectionAuthentication").setAttribute("style","background-color: red;");
+            GlobalUserName = null;
+          }
+          else if(data.status == "Authenticated"){
+            GlobalUserName = Username;
+            document.getElementById("ConnectionAuthentication").textContent = "Authenticated";
+            document.getElementById("ConnectionAuthentication").setAttribute("style","background-color: green;");
+          }
+        })
+        .catch((error) => console.error("Error:", error));
+      }
+
+      function loadTapeManifest() {
+        if (GlobalUserName == null) {
+          IDauthentication()
+        }
+        if (GlobalUserName != null) {
+          let Password = checkIDCookie(GlobalUserName); // get password and check local username
+          postData("/listEntry", {UN: GlobalUserName, PW: Password}) // authenticate with server using username and password
+          .then((data) => {
+            if (data.status == "Failed") {
+              alert("Login Failed\nClearing local password cache...");
+              setIDCookie(GlobalUserName, Password, 0);
+              document.getElementById("ConnectionAuthentication").textContent = "Auth Failed";
+              document.getElementById("ConnectionAuthentication").setAttribute("style","background-color: red;");
+              GlobalUserName = null;
+            }
+            else if(data.status == "Authenticated"){
+              let rootDisplay = document.getElementById("WorkingArea");
+              let tempContentList = document.createElement("ul");
+              tempContentList.setAttribute("id","TapeManifestListUL");
+              GlobalTapeManifest = data.body;
+              data.body.forEach(TapeRecordName => {
+                let tempLI = document.createElement("li");
+                let tempContentText = document.createTextNode(TapeRecordName);
+                tempLI.setAttribute("onclick", "loadTapeEntry(\"" + TapeRecordName + "\")");
+                tempLI.appendChild(tempContentText);
+                tempContentList.appendChild(tempLI);
+              });
+              rootDisplay.replaceChildren(tempContentList);
+            }
+          })
+          .catch((error) => console.error("Error:", error));
+        }
+      }
+
+      function loadTapeEntry(TapeRecordFileName) {
+        if (GlobalUserName == null) {
+          IDauthentication()
+        }
+        if (GlobalUserName != null) {
+          let Password = checkIDCookie(GlobalUserName); // get password and check local username
+          postData("/openEntry", {UN: GlobalUserName, PW: Password, CD: TapeRecordFileName}) // authenticate with server using username and password
+          .then((data) => {
+            if (data.status == "Failed") {
+              alert("Login Failed\nClearing local password cache...");
+              setIDCookie(GlobalUserName, Password, 0);
+              document.getElementById("ConnectionAuthentication").textContent = "Auth Failed";
+              document.getElementById("ConnectionAuthentication").setAttribute("style","background-color: red;");
+              GlobalUserName = null;
+            }
+            else if(data.status == "Authenticated"){
+              DisplayedPageData = JSON.parse(data.body);
+              DisplayedTapeEntryManifestFileName = TapeRecordFileName;
+              UpdateTapeDataDisplay()
+            }
+          })
+          .catch((error) => console.error("Error:", error));
+        }
+      }
+
+      function createTapeEntry() {
+        if (GlobalUserName == null) {
+          IDauthentication()
+        }
+        if (GlobalTapeManifest == null) {
+          loadTapeManifest()
+        }
+        let newTapeCustomName = prompt("Enter the name of the new tape (can leave blank):","");
+        if (newTapeCustomName == null) {
+          newTapeCustomName = "";
+        }
+        let newTapeNumber = null;
+        while (newTapeNumber == null || newTapeNumber == "") {
+          newTapeNumber = prompt("Enter the ID number of new tape:");
+        }
+        let newTapeLTOVer = null;
+        while (newTapeLTOVer == null || newTapeLTOVer == "") {
+          newTapeLTOVer = prompt("Enter LTO version number:");
+        }
+        let newTapeTotalSize = null;
+        while (newTapeTotalSize == null || newTapeTotalSize == "") {
+          newTapeTotalSize = prompt("Enter UNCOMPRESSED Maximum capacity:");
+        }
+        if (newTapeNumber < 100) {
+          if (newTapeNumber < 10) {
+            newTapeNumber = "0" + newTapeNumber;
+          }
+          newTapeNumber = "0" + newTapeNumber;
+        }
+        let newTapeFileName = "LTO-" + newTapeLTOVer + "-" + newTapeNumber + ".json";
+        GlobalTapeManifest.includes(newTapeFileName);
+        if (GlobalUserName != null) {
+          let Password = checkIDCookie(GlobalUserName); // get password and check local username
+          postData("/newEntry", {UN: GlobalUserName, PW: Password, FN: newTapeFileName, TN: newTapeCustomName, TS: newTapeTotalSize, }) // authenticate with server using username and password
+          .then((data) => {
+            if (data.status == "Failed") {
+              alert("Login Failed\nClearing local password cache...");
+              setIDCookie(GlobalUserName, Password, 0);
+              document.getElementById("ConnectionAuthentication").textContent = "Auth Failed";
+              document.getElementById("ConnectionAuthentication").setAttribute("style","background-color: red;");
+              GlobalUserName = null;
+            }
+            else if(data.status == "Authenticated"){
+              GlobalTapeManifest.push(newTapeFileName);
+              loadTapeManifest();
+              loadTapeEntry(newTapeFileName);
+              UpdateTapeDataDisplay();
+            }
+          })
+          .catch((error) => console.error("Error:", error));
+        }
+      }
+
+      function deleteTapeEntry() {
+        if (GlobalUserName == null) {
+          IDauthentication()
+        }
+        if (GlobalTapeManifest == null || DisplayedTapeEntryManifestFileName == null) {
+          loadTapeManifest()
+          alert("Select Tape Entry First!");
+        }
+        else {
+          if (GlobalUserName != null) {
+            let Password = checkIDCookie(GlobalUserName); // get password and check local username
+            postData("/removeEntry", {UN: GlobalUserName, PW: Password, FN: DisplayedTapeEntryManifestFileName}) // authenticate with server using username and password
+            .then((data) => {
+              if (data.status == "Failed") {
+                alert("Login Failed\nClearing local password cache...");
+                setIDCookie(GlobalUserName, Password, 0);
+                document.getElementById("ConnectionAuthentication").textContent = "Auth Failed";
+                document.getElementById("ConnectionAuthentication").setAttribute("style","background-color: red;");
+                GlobalUserName = null;
+              }
+              else if(data.status == "Authenticated"){
+                if (GlobalTapeManifest.indexOf(DisplayedTapeEntryManifestFileName) > -1) {
+                  GlobalTapeManifest.splice(GlobalTapeManifest.indexOf(DisplayedTapeEntryManifestFileName), 1); // Removes 1 element at the found index
+                }
+                loadTapeManifest();
+                DisplayedPageData = InitalDisplayedPageData;
+                DisplayedTapeEntryManifestFileName = null;
+                UpdateTapeDataDisplay();
+              }
+            })
+            .catch((error) => console.error("Error:", error));
+          }
+        }
+      }
+
+      async function postData(url = "", data = {}) {
+        let response = await fetch(url, {
+          method: "POST", // Specify the method
+          headers: {
+            "Content-Type": "application/json", // Tell server we're sending JSON
+          },
+          body: JSON.stringify(data), // Body must be a string
+        });
+        return response.json(); // Parses JSON response into native JavaScript objects
+      }
+
+      function UpdateTapeDataDisplay() {
+        let STARTPOS = document.getElementById("ROOT_LIST");
+        STARTPOS.replaceChildren();
+        let totalSize = 0
+        DisplayedPageData.Body.forEach(ENTRY => {
+          totalSize += ENTRY.SizeInGB;
+        });
+        if(DisplayedPageData.TapeName == "")
+        {
+          document.getElementById("TapeName").textContent = "Tape Record Has No Name";
+        }
+        else
+        {
+          document.getElementById("TapeName").textContent = DisplayedPageData.TapeName;
+        }
+
+        document.getElementById("TotalSize").textContent = "LTO-" + DisplayedPageData.TapeLTOVersion + " Tape Cartridge  -  Capacity: " + totalSize + "/" + DisplayedPageData.TapeCapacityGB + " GB";
+
+        let EntryIndex = 0;
+        DisplayedPageData.Body.forEach(ENTRY => {
+          let tempMasterLI = document.createElement("li");
+          let tempHeader = document.createElement("h3");
+          let tempHeaderText = document.createTextNode("Entry: " + EntryIndex);
+          tempHeader.appendChild(tempHeaderText);
+          let tempSize = document.createElement("p");
+          let tempSizeText = document.createTextNode(ENTRY.SizeInGB + " GB");
+          tempSize.appendChild(tempSizeText);
+
+          let tempContentList = document.createElement("ul");
+          ENTRY.Content.forEach(CONTENTENTRY => {
+            let tempLI = document.createElement("li");
+            let tempContentText = document.createTextNode(CONTENTENTRY);
+            tempLI.appendChild(tempContentText);
+            tempContentList.appendChild(tempLI);
+          });
+
+          tempMasterLI.appendChild(tempHeader);
+          tempMasterLI.appendChild(tempSize);
+          tempMasterLI.appendChild(tempContentList);
+          STARTPOS.appendChild(tempMasterLI);
+          EntryIndex++;
+        });
+      }
+
+      function Beep() {
+        console.log("BEEP");
+      }
+
+      function Beeper(Token) {
+        console.log("BEEP: " + Token)
+      }
+
+    </script>
+</html>

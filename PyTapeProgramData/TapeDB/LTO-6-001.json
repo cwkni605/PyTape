@@ -1,0 +1,9 @@
+{
+    "TapeLTOVersion":6,
+    "TapeCapacityGB":2500,
+    "TapeNumber":1,
+    "TapeName":"TestBlankTapeEntryManifest",
+    "Body":[
+        
+    ]
+}
